@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Filmplatser</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div>
+      <small>Filmkarta Sverige</small>
+      <h1>Filmplatser</h1>
+      <p>Hitta svenska inspelningsplatser nära dig. Skapa rutter med fika och lunchstopp.</p>
+    </div>
+    <button id="locateBtn">Min position</button>
+  </header>
+
+  <main>
+    <section class="controls">
+      <input id="search" placeholder="Sök titel, plats, stad eller tema">
+      <select id="theme"></select>
+      <select id="category">
+        <option value="all">Alla kategorier</option>
+        <option value="film">Film</option>
+        <option value="tv">TV</option>
+        <option value="person">Kultur/person</option>
+        <option value="food">Fika & mat</option>
+      </select>
+      <select id="duration">
+        <option value="120">2 timmar</option>
+        <option value="210" selected>Förmiddag</option>
+        <option value="300">Halvdag</option>
+        <option value="480">Heldag</option>
+      </select>
+      <button id="routeBtn">Skapa rutt</button>
+      <button id="resetBtn">Rensa</button>
+    </section>
+
+    <section class="stats">
+      <div><b id="countAll">0</b><span>platser</span></div>
+      <div><b id="countVisible">0</b><span>visas</span></div>
+      <div><b id="countNearby">0</b><span>inom 25 km</span></div>
+    </section>
+
+    <div id="map"></div>
+
+    <section id="route" class="panel hidden">
+      <h2>Ruttförslag</h2>
+      <p id="routeInfo"></p>
+      <a id="routeMaps" target="_blank" rel="noreferrer">Öppna hela rutten i Google Maps</a>
+      <ol id="routeList"></ol>
+    </section>
+
+    <section class="panel">
+      <h2>Platser nära dig</h2>
+      <div id="list"></div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
