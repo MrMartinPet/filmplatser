@@ -1,26 +1,38 @@
-# Filmplatser
+# Ridkort
 
-Mobil webbapp för svenska inspelningsplatser, kulturplatser och ruttförslag.
+Mobil webbapp med 20 träningskort för ridning. Appen är byggd som en enkel digital kortlek med stora tryckytor och utan onödig navigation.
 
-Filer:
+## Funktioner
 
-index.html
-styles.css
-app.js
-data/places.se.json
+- 20 ridövningar i fem kategorier
+- Tryck på kortet för att vända mellan översikt och instruktion
+- Slumpkort
+- Kategorifilter
+- Övningsbibliotek
+- Schematisk banbild på varje kort
+- Riktvärden för bom- och hinderavstånd från Svenska Ridsportförbundets avståndstabell
+- Mobil först, fungerar direkt i webbläsaren utan installation
 
-Kör lokalt:
+## Kategorier
 
-Använd lokal server, till exempel python3 -m http.server 8000. Öppna sedan http://localhost:8000.
+1. Grundridning
+2. Dressyr
+3. Bommar
+4. Markarbete
+5. Hoppförberedande
 
-GitHub Pages:
+## Källor / inspiration
 
-Gå till repository settings, välj Pages, välj Deploy from a branch, välj branch main och folder root. Då blir appen tillgänglig på https://mrmartinpet.github.io/filmplatser/.
+- Equicard: kortformat och upplägg med 1–3 övningar per ridpass
+- Svenska Ridsportförbundet: utbildningsskala och avståndstabell för bommar/hinder
+- Hippson: etablerade principer för bland annat serpentiner, skänkelvikning, övergångar och bomarbete
 
-Datakvalitet:
+Innehållet i Ridkort är egenformulerat och appen använder egen design och egna schematiska illustrationer.
 
-Varje plats har verifieringsnivå. Hantera ungefärliga och privata platser försiktigt.
+## GitHub Pages
 
-Rättigheter:
+Appen är statisk och kan publiceras direkt från `main` / repository root med GitHub Pages.
 
-Lägg inte in filmklipp eller stillbilder direkt utan rättigheter. Använd officiella länkar och egna platsbilder.
+För detta repository är standardadressen:
+
+https://mrmartinpet.github.io/filmplatser/
