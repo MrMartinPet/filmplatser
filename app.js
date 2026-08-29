@@ -227,46 +227,195 @@ function currentExercise() {
   return list[state.index];
 }
 
+const ROUTE_COLOR = "#704d50";
+const POLE_RED = "#d8423b";
+const POLE_EDGE = "#9f2c28";
+const POLE_WHITE = "#fffaf6";
+
 function arenaBase(inner = "") {
-  return `<svg viewBox="0 0 520 360" role="img" aria-label="Schematisk ridbana">
-    <rect x="34" y="28" width="452" height="304" rx="28" fill="rgba(255,255,255,.55)" stroke="#171717" stroke-width="3"/>
-    <line x1="260" y1="28" x2="260" y2="332" stroke="#171717" stroke-width="1.5" stroke-dasharray="7 8" opacity=".18"/>
+  return `<svg viewBox="0 0 520 360" role="img" aria-label="Schematisk ridbana med ridriktning och bomplacering">
+    <defs>
+      <marker id="rideArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="${ROUTE_COLOR}"/>
+      </marker>
+      <filter id="poleShadow" x="-20%" y="-40%" width="140%" height="180%">
+        <feDropShadow dx="0" dy="1.4" stdDeviation="1.2" flood-color="#000" flood-opacity=".18"/>
+      </filter>
+    </defs>
+    <rect x="34" y="28" width="452" height="304" rx="28" fill="rgba(255,255,255,.58)" stroke="#171717" stroke-width="2.4"/>
+    <line x1="260" y1="42" x2="260" y2="318" stroke="#171717" stroke-width="1.25" stroke-dasharray="6 9" opacity=".12"/>
+    <line x1="48" y1="180" x2="472" y2="180" stroke="#171717" stroke-width="1.25" stroke-dasharray="6 9" opacity=".08"/>
     ${inner}
   </svg>`;
 }
 
-function pole(x, y, w=90, angle=0, cls="") {
-  return `<g transform="translate(${x} ${y}) rotate(${angle})" class="${cls}">
-    <rect x="${-w/2}" y="-6" width="${w}" height="12" rx="6" fill="#171717"/>
-    <rect x="${-w/6}" y="-6" width="${w/3}" height="12" fill="#fff" opacity=".88"/>
+function route(d, {dash = "", arrowEnd = true, opacity = 1} = {}) {
+  return `<path d="${d}" fill="none" stroke="${ROUTE_COLOR}" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round" opacity="${opacity}" ${dash ? `stroke-dasharray="${dash}"` : ""} ${arrowEnd ? `marker-end="url(#rideArrow)"` : ""}/>`;
+}
+
+function dirArrow(x, y, angle) {
+  return `<g transform="translate(${x} ${y}) rotate(${angle})" opacity=".96">
+    <path d="M -10 -6 L 2 0 L -10 6" fill="none" stroke="${ROUTE_COLOR}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   </g>`;
 }
 
+function pole(x, y, w = 100, angle = 0, {raised = false} = {}) {
+  const seg = w / 5;
+  const left = -w / 2;
+  const supports = raised
+    ? `<circle cx="${left + 9}" cy="10" r="6" fill="#7b6758" opacity=".92"/><circle cx="${w/2 - 9}" cy="10" r="6" fill="#7b6758" opacity=".92"/>`
+    : "";
+  return `<g transform="translate(${x} ${y}) rotate(${angle})" filter="url(#poleShadow)">
+    ${supports}
+    <rect x="${left}" y="-7" width="${w}" height="14" rx="7" fill="${POLE_RED}" stroke="${POLE_EDGE}" stroke-width="2"/>
+    <rect x="${left + seg}" y="-6" width="${seg}" height="12" fill="${POLE_WHITE}"/>
+    <rect x="${left + seg * 3}" y="-6" width="${seg}" height="12" fill="${POLE_WHITE}"/>
+  </g>`;
+}
+
+function marker(x, y, label) {
+  return `<g><circle cx="${x}" cy="${y}" r="16" fill="#fffdf9" stroke="#171717" stroke-width="1.8"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="11" font-weight="700" fill="#171717">${label}</text></g>`;
+}
+
+function courseNumber(x, y, label) {
+  return `<g><circle cx="${x}" cy="${y}" r="13" fill="#171717"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="10" font-weight="700" fill="#fff">${label}</text></g>`;
+}
+
+function circleRoute(cx = 260, cy = 180, r = 112) {
+  return route(`M${cx} ${cy-r} A${r} ${r} 0 1 1 ${cx-1} ${cy-r}`, {arrowEnd:false});
+}
+
 function diagram(type) {
-  const path = (d, dash="") => `<path d="${d}" fill="none" stroke="#171717" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" ${dash ? `stroke-dasharray="${dash}"` : ""}/>`;
-  const marker = (x,y,label) => `<g><circle cx="${x}" cy="${y}" r="15" fill="#fff" stroke="#171717" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-family="DM Sans" font-size="12" font-weight="700">${label}</text></g>`;
   switch(type) {
-    case "square": return arenaBase(path("M88 85 H430 V276 H88 Z"));
-    case "serpentine": return arenaBase(path("M75 180 C135 70 195 70 255 180 S375 290 445 180"));
-    case "figure8": return arenaBase(`<ellipse cx="190" cy="180" rx="110" ry="92" fill="none" stroke="#171717" stroke-width="7"/><ellipse cx="330" cy="180" rx="110" ry="92" fill="none" stroke="#171717" stroke-width="7"/>`);
-    case "innerSquare": return arenaBase(path("M145 100 H375 V260 H145 Z") + marker(145,100,"1") + marker(375,100,"2") + marker(375,260,"3") + marker(145,260,"4"));
-    case "legYield": return arenaBase(path("M220 55 V300", "9 9") + path("M220 90 L400 250"));
-    case "legYieldTransition": return arenaBase(path("M210 70 L405 260") + marker(307,150,"T→S") + path("M85 90 H210", "9 9"));
-    case "cornerCanter": return arenaBase(path("M88 270 Q88 85 270 85") + marker(235,85,"G"));
-    case "circleTransitions": return arenaBase(`<circle cx="260" cy="180" r="112" fill="none" stroke="#171717" stroke-width="7"/>${marker(260,68,"T")}${marker(372,180,"S")}${marker(260,292,"T")}${marker(148,180,"S")}`);
-    case "trotPoles": return arenaBase(path("M260 60 V300", "7 9") + [110,155,200,245].map(y=>pole(260,y,150)).join(""));
-    case "canterCircle": return arenaBase(`<circle cx="260" cy="180" r="112" fill="none" stroke="#171717" stroke-width="7"/>${pole(260,68,88,0)}${pole(357,236,88,60)}${pole(163,236,88,-60)}`);
-    case "fan": return arenaBase(path("M100 270 Q260 70 430 150", "7 9") + [-28,-14,0,14,28].map((a,i)=>pole(260+(i-2)*10,180+(i-2)*2,155,a)).join(""));
-    case "clock": return arenaBase(`<circle cx="260" cy="180" r="112" fill="none" stroke="#171717" stroke-width="7"/>${pole(260,68,90,0)}${pole(372,180,90,90)}${pole(260,292,90,0)}${pole(148,180,90,90)}`);
-    case "poleSerpentine": return arenaBase(path("M75 180 C135 70 195 70 255 180 S375 290 445 180") + pole(150,100,90,0) + pole(260,180,90,0) + pole(370,260,90,0));
-    case "trotToCanter": return arenaBase([120,155,190,225].map(y=>pole(165,y,110)).join("") + path("M165 245 C180 285 255 290 310 230 S395 150 430 125") + marker(302,235,"G"));
-    case "poleSquare": return arenaBase(`${pole(260,95,165,0)}${pole(382,180,165,90)}${pole(260,265,165,0)}${pole(138,180,165,90)}${path("M105 180 H415", "9 9")}`);
-    case "raisedPoles": return arenaBase([115,160,205,250].map((y,i)=>`${pole(260,y,150)}<circle cx="195" cy="${y+10}" r="7" fill="#171717"/><circle cx="325" cy="${y+10}" r="7" fill="#171717"/>`).join(""));
-    case "trotCross": return arenaBase(`${pole(180,150,100,0)}${pole(260,210,120,20)}${pole(260,210,120,-20)}${path("M180 70 V300", "8 8")}`);
-    case "oneStride": return arenaBase(`${pole(145,180,150,90)}${pole(375,180,150,90)}${path("M145 180 H375", "8 9")}${marker(260,180,"1")}`);
-    case "threeStride": return arenaBase(`${pole(115,180,150,90)}${pole(405,180,150,90)}${path("M115 180 H405", "8 9")}${marker(190,180,"1")}${marker(260,180,"2")}${marker(330,180,"3")}`);
-    case "miniCourse": return arenaBase(`${pole(135,90,105,0)}${pole(365,115,105,55)}${pole(335,265,105,0)}${pole(135,235,105,-55)}${path("M80 285 C140 220 170 125 245 100 S380 120 400 200 S315 295 240 260 S115 195 90 105", "9 9")}`);
-    default: return arenaBase();
+    case "square":
+      return arenaBase(
+        route("M105 90 H415 Q440 90 440 115 V250 Q440 275 415 275 H105 Q80 275 80 250 V115 Q80 90 105 90", {arrowEnd:false}) +
+        dirArrow(275,90,0) + dirArrow(440,190,90) + dirArrow(245,275,180) + dirArrow(80,175,-90)
+      );
+
+    case "serpentine":
+      return arenaBase(
+        route("M70 180 C115 70 175 70 220 180 C265 290 325 290 370 180 C405 95 435 105 455 180") +
+        dirArrow(145,96,8) + dirArrow(292,264,8) + dirArrow(410,118,-18)
+      );
+
+    case "figure8":
+      return arenaBase(
+        route("M260 180 C210 90 105 95 105 180 C105 265 210 270 260 180 C310 90 415 95 415 180 C415 265 310 270 260 180", {arrowEnd:false}) +
+        dirArrow(155,104,-15) + dirArrow(155,255,165) + dirArrow(365,104,15) + dirArrow(365,255,-165)
+      );
+
+    case "innerSquare":
+      return arenaBase(
+        route("M150 105 H370 V255 H150 V105", {arrowEnd:false}) +
+        dirArrow(260,105,0) + dirArrow(370,180,90) + dirArrow(260,255,180) + dirArrow(150,180,-90) +
+        marker(150,105,"1") + marker(370,105,"2") + marker(370,255,"3") + marker(150,255,"4")
+      );
+
+    case "legYield":
+      return arenaBase(
+        route("M215 300 V105 L420 245") +
+        dirArrow(215,215,-90) + dirArrow(310,170,34)
+      );
+
+    case "legYieldTransition":
+      return arenaBase(
+        route("M205 300 V110 L410 255") +
+        dirArrow(205,215,-90) + dirArrow(305,180,35) + marker(308,183,"T→S")
+      );
+
+    case "cornerCanter":
+      return arenaBase(
+        route("M90 285 V125 Q90 85 130 85 H430") +
+        dirArrow(90,200,-90) + dirArrow(265,85,0) + marker(225,85,"G")
+      );
+
+    case "circleTransitions":
+      return arenaBase(
+        circleRoute() + dirArrow(372,180,90) + dirArrow(148,180,-90) +
+        marker(260,68,"T") + marker(372,180,"S") + marker(260,292,"T") + marker(148,180,"S")
+      );
+
+    case "trotPoles":
+      return arenaBase(
+        route("M260 310 V50") + dirArrow(260,282,-90) + dirArrow(260,88,-90) +
+        [245,205,165,125].map(y => pole(260,y,150,0)).join("")
+      );
+
+    case "canterCircle":
+      return arenaBase(
+        circleRoute() + dirArrow(372,180,90) + dirArrow(185,270,-145) +
+        pole(260,68,90,90) + pole(357,236,90,30) + pole(163,236,90,150)
+      );
+
+    case "fan":
+      return arenaBase(
+        route("M214 100 A150 150 0 0 1 320 206", {arrowEnd:true}) + dirArrow(282,140,45) +
+        pole(214,100,130,-75) + pole(250,115,130,-60) + pole(281,139,130,-45) + pole(305,170,130,-30) + pole(320,206,130,-15)
+      );
+
+    case "clock":
+      return arenaBase(
+        circleRoute() + dirArrow(372,180,90) + dirArrow(260,292,180) +
+        pole(260,68,92,90) + pole(372,180,92,0) + pole(260,292,92,90) + pole(148,180,92,0)
+      );
+
+    case "poleSerpentine":
+      return arenaBase(
+        route("M65 180 C110 78 165 78 205 180 C245 282 300 282 340 180 C380 78 425 90 455 180") +
+        dirArrow(138,95,10) + dirArrow(275,265,8) + dirArrow(410,105,15) +
+        pole(137,98,90,90) + pole(273,264,90,90) + pole(410,108,90,90)
+      );
+
+    case "trotToCanter":
+      return arenaBase(
+        route("M165 310 V105 C165 75 220 72 280 95 C335 116 385 150 440 105") +
+        dirArrow(165,280,-90) + dirArrow(165,118,-90) + dirArrow(365,132,-15) +
+        [252,217,182,147].map(y => pole(165,y,115,0)).join("") + marker(270,92,"G")
+      );
+
+    case "poleSquare":
+      return arenaBase(
+        route("M260 310 V50") + dirArrow(260,285,-90) + dirArrow(260,82,-90) +
+        pole(260,105,165,0) + pole(385,180,150,90) + pole(260,255,165,0) + pole(135,180,150,90) +
+        marker(260,180,"S")
+      );
+
+    case "raisedPoles":
+      return arenaBase(
+        route("M260 310 V50") + dirArrow(260,285,-90) + dirArrow(260,85,-90) +
+        [245,205,165,125].map(y => pole(260,y,150,0,{raised:true})).join("")
+      );
+
+    case "trotCross":
+      return arenaBase(
+        route("M260 310 V55") + dirArrow(260,285,-90) + dirArrow(260,82,-90) +
+        pole(260,205,130,0) + pole(260,118,155,0) + marker(350,118,"X")
+      );
+
+    case "oneStride":
+      return arenaBase(
+        route("M70 180 H450") + dirArrow(110,180,0) + dirArrow(410,180,0) +
+        pole(150,180,150,90) + pole(370,180,150,90) + marker(260,180,"1")
+      );
+
+    case "threeStride":
+      return arenaBase(
+        route("M60 180 H460") + dirArrow(100,180,0) + dirArrow(420,180,0) +
+        pole(115,180,150,90) + pole(405,180,150,90) +
+        marker(190,180,"1") + marker(260,180,"2") + marker(330,180,"3")
+      );
+
+    case "miniCourse":
+      return arenaBase(
+        route("M90 310 V250 L260 180 H420 V78 H250") +
+        dirArrow(90,280,-90) + dirArrow(170,220,-21) + dirArrow(335,180,0) + dirArrow(420,120,-90) + dirArrow(335,78,180) +
+        pole(90,252,110,0) + pole(175,218,110,69) + pole(340,180,110,90) + pole(420,120,110,0) +
+        courseNumber(125,252,"1") + courseNumber(210,202,"2") + courseNumber(340,142,"3") + courseNumber(455,120,"4")
+      );
+
+    default:
+      return arenaBase();
   }
 }
 
